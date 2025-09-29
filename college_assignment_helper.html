@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assignment Helper — College Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7c3aed;--muted:#98a0b3;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; margin:0; background:linear-gradient(180deg,#071024 0%, #071827 60%); color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-size:18px;line-height:1.6}
+    .container{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(2,6,23,0.7)}
+    header{display:flex;gap:16px;align-items:center;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#2dd4bf);display:flex;align-items:center;justify-content:center;font-weight:700;color:#021124;font-size:22px}
+    h1{font-size:24px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:16px}
+    .main{display:flex;gap:24px;padding:20px}
+    .sidebar{width:300px;padding:16px;background:var(--card);border-radius:10px;font-size:16px}
+    .field{margin-bottom:16px}
+    label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+    input[type=text], select, textarea{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;font-size:16px}
+    textarea{min-height:100px;resize:vertical}
+    .chat{flex:1;display:flex;flex-direction:column;gap:16px;font-size:16px}
+    .messages{flex:1;padding:20px;background:linear-gradient(180deg, rgba(255,255,255,0.005), rgba(255,255,255,0.01));border-radius:10px;overflow:auto;min-height:360px;font-size:16px}
+    .msg{padding:14px 16px;border-radius:10px;margin-bottom:12px;max-width:85%;font-size:16px}
+    .msg.user{background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(124,58,237,0.06));align-self:flex-end}
+    .msg.bot{background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));align-self:flex-start;color:#dbeafe}
+    .controls{display:flex;gap:12px;margin-top:8px}
+    .btn{background:var(--accent);border:none;padding:12px 16px;border-radius:10px;color:#021124;font-weight:600;cursor:pointer;font-size:16px}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .note{font-size:14px;color:var(--muted);margin-top:10px}
+    footer{padding:14px 24px;border-top:1px solid rgba(255,255,255,0.03);font-size:14px;color:var(--muted)}
+    .small-meta{font-size:14px;color:var(--muted);margin-bottom:8px}
+    @media (max-width:880px){.main{flex-direction:column}.sidebar{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">AH</div>
+      <div>
+        <h1>Assignment Helper — College Chatbot</h1>
+        <p class="lead">Fast, structured help for essays, labs, projects, and code assignments.</p>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div class="small-meta">Session settings</div>
+        <div class="field">
+          <label>Course / Subject</label>
+          <input id="course" type="text" placeholder="e.g., Data Structures" />
+        </div>
+        <div class="field">
+          <label>Assignment type</label>
+          <select id="atype">
+            <option>Essay / Report</option>
+            <option>Programming / Code</option>
+            <option>Lab / Practical</option>
+            <option>Project / Presentation</option>
+            <option>Math / Proof</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Deadline</label>
+          <input id="deadline" type="text" placeholder="e.g., 2025-10-02 or 'in 5 days'" />
+        </div>
+        <div class="field">
+          <label>Word count / Length</label>
+          <input id="length" type="text" placeholder="e.g., 1200 words or 10 slides" />
+        </div>
+        <div class="field">
+          <label>Citation style</label>
+          <select id="cstyle"><option>APA</option><option>IEEE</option><option>MLA</option><option>Chicago</option><option>None</option></select>
+        </div>
+        <div class="note">Tip: Put clear constraints (deadline, format, references) so the assistant returns an actionable plan.</div>
+      </aside>
+
+      <section class="chat">
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-top:8px">
+          <textarea id="prompt" placeholder="Describe the assignment or paste the brief here. Include rubric if available..."></textarea>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="send">Ask Assignment Helper</button>
+          <button class="btn secondary" id="clear">Clear</button>
+          <button class="btn secondary" id="plan">Generate Action Plan</button>
+        </div>
+
+        <div class="note">By using this tool you confirm you'll follow your institution's academic integrity policy. The assistant gives guidance, outlines, examples and references — not direct submissions.</div>
+      </section>
+    </div>
+
+    <footer>Made for college students • The assistant will request clarifying questions when needed and can provide outlines, citations, code snippets, study plan and grading-rubric alignment.</footer>
+  </div>
+
+  <script>
+    // ---------- Configuration / Prompt template ----------
+    // Hardcoded API URL and Key (not shown to the user)
+    const API_URL = "https://chat.ivislabs.in"; // Replace with your backend OpenWebUI host
+    const API_KEY = "sk-fa739ed9ed404e238962f58ac6682644"; // Replace with your backend key
+
+    const defaultSystemPrompt = `You are Assignment Helper: a helpful, accurate, and academically responsible assistant for college students. Behaviors:\n- Ask clarifying questions when assignment details (format, length, rubric, deadline, languages, deliverables) are missing.\n- Provide a clear solution outline first (title, objective, structure, sections/headings or steps), then expand into detailed content.\n- When asked for code, produce well-documented code blocks with comments, inputs/outputs, and test examples. Mention complexity for algorithms.\n- For essays/reports: include introduction, literature/related work, method/approach, results/discussion, conclusion, and references.\n- Provide example citations and a bibliography in the requested citation style (APA / IEEE / MLA / Chicago). Always include sources where possible.\n- Give an action plan/breakdown when deadline is provided (milestones and estimated time per milestone).\n- Warn about plagiarism and suggest how to paraphrase & cite; never provide content that encourages cheating.\n- If the question is ambiguous, summarize assumptions you used to generate your answer.\n- Use step-by-step explanations for difficult concepts and include worked examples when helpful.\n- Keep language clear and suitable for college students; avoid unnecessary jargon.\nOutput format preferences when possible: 1) Short outline, 2) Detailed step-by-step, 3) Code (if relevant), 4) References and next steps / study plan.`;
+
+    const messagesEl = document.getElementById('messages');
+    const promptEl = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send');
+    const clearBtn = document.getElementById('clear');
+    const planBtn = document.getElementById('plan');
+
+    function appendMessage(text, who='bot'){
+      const div = document.createElement('div');
+      div.className = 'msg ' + (who==='user' ? 'user' : 'bot');
+      div.innerHTML = text.replace(/\n/g, '<br>');
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function buildUserPrompt(){
+      const course = document.getElementById('course').value.trim();
+      const atype = document.getElementById('atype').value;
+      const deadline = document.getElementById('deadline').value.trim();
+      const length = document.getElementById('length').value.trim();
+      const cstyle = document.getElementById('cstyle').value;
+      const body = promptEl.value.trim();
+
+      let meta = [];
+      if(course) meta.push(`Course: ${course}`);
+      if(atype) meta.push(`Type: ${atype}`);
+      if(deadline) meta.push(`Deadline: ${deadline}`);
+      if(length) meta.push(`Length: ${length}`);
+      if(cstyle && cstyle!=='None') meta.push(`Citation style: ${cstyle}`);
+
+      const metaText = meta.length ? ('\n\n[Assignment metadata]\n' + meta.join('\n')) : '';
+      const userPrompt = `${body}${metaText}\n\nPlease first produce a concise outline (3-8 bullet points), then give a detailed solution. Include references and a short action plan for completing the assignment.`;
+      return userPrompt;
+    }
+
+    async function sendRequest(userText){
+      appendMessage(userText, 'user');
+      appendMessage('Thinking…', 'bot');
+
+      const sys = defaultSystemPrompt;
+      const payload = {
+        model: 'llama3.2:latest',
+        messages: [
+          {role: 'system', content: sys},
+          {role: 'user', content: userText}
+        ],
+        temperature: 0.25,
+        max_tokens: 2000
+      };
+
+      try{
+        const headers = {'Content-Type':'application/json','Authorization':`Bearer ${API_KEY}`};
+        const res = await axios.post(`${API_URL}/api/chat/completions`, payload, {headers});
+
+        const botPlaceholders = Array.from(messagesEl.querySelectorAll('.msg.bot'));
+        const lastBot = botPlaceholders[botPlaceholders.length-1];
+        if(lastBot) lastBot.remove();
+
+        let reply = '';
+        if(res.data && res.data.choices && res.data.choices.length){
+          const choice = res.data.choices[0];
+          if(choice.message && choice.message.content) reply = choice.message.content;
+          else if(choice.text) reply = choice.text;
+        } else if(res.data && res.data.response){
+          reply = res.data.response;
+        } else {
+          reply = JSON.stringify(res.data);
+        }
+
+        appendMessage(reply, 'bot');
+      }catch(err){
+        console.error(err);
+        const msg = (err.response && err.response.data) ? JSON.stringify(err.response.data) : err.message;
+        const botPlaceholders = Array.from(messagesEl.querySelectorAll('.msg.bot'));
+        const lastBot = botPlaceholders[botPlaceholders.length-1];
+        if(lastBot) lastBot.remove();
+        appendMessage('Error: ' + msg, 'bot');
+      }
+    }
+
+    sendBtn.addEventListener('click', async ()=>{
+      const userPrompt = buildUserPrompt();
+      if(!promptEl.value.trim()){ alert('Please describe the assignment or paste the brief.'); return; }
+      await sendRequest(userPrompt);
+    });
+
+    clearBtn.addEventListener('click', ()=>{ messagesEl.innerHTML=''; });
+
+    planBtn.addEventListener('click', async ()=>{
+      const userPrompt = buildUserPrompt() + '\n\nPlease produce a milestone-based action plan (with dates relative to the deadline if a deadline is given).';
+      await sendRequest(userPrompt);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Curriculum Builder</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --secondary: #8b5cf6;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gradient);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .upload-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            cursor: pointer;
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .file-input-wrapper:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .status-indicator {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .status-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 120px;
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        .nav-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(59, 130, 246, 0.08);
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            transform: scaleY(1);
+        }
+
+        /* Content Area */
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .content-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            border-radius: 16px;
+        }
+
+        .content-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Welcome/Empty State */
+        .welcome-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .welcome-description {
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+        }
+
+        .upload-prompt {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .upload-prompt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Content Styles */
+        .content-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .content-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .content-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .meta-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .meta-tag {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .section {
+            margin-bottom: 2rem;
+            background: rgba(248, 250, 252, 0.8);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .key-concepts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .concept-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .concept-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .concept-title {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .concept-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .code-block {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(254, 242, 242, 0.8), rgba(254, 226, 226, 0.8));
+            border: 2px solid rgba(239, 68, 68, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .example-title {
+            font-weight: 700;
+            color: var(--error);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--background);
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        tr:hover {
+            background: rgba(59, 130, 246, 0.02);
+        }
+
+        /* List Styles */
+        ul {
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        /* Details/Summary */
+        details {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 700;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+
+        summary:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .sidebar {
+                position: static;
+                max-height: none;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .upload-section {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-title {
+                font-size: 2rem;
+            }
+            
+            .key-concepts {
+                grid-template-columns: 1fr;
+            }
+            
+            .meta-tags {
+                flex-direction: column;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Fade in animation for content */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">Curriculum Builder</div>
+                <div class="upload-section">
+                    <label class="file-input-wrapper">
+                        <input type="file" id="fileInput" accept=".html,.json" multiple>
+                        Choose Curriculum Files
+                    </label>
+                    <div class="status-indicator" id="statusIndicator"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3 class="nav-title">Chapters</h3>
+                <ul class="nav-list" id="navigationList">
+                    <li class="nav-item">
+                        <span class="nav-link" style="opacity: 0.5;">No chapters loaded</span>
+                    </li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <div class="content-inner" id="contentArea">
+                    <div class="welcome-state">
+                        <div class="welcome-icon">📚</div>
+                        <h1 class="welcome-title">Welcome to Curriculum Builder</h1>
+                        <p class="welcome-description">
+                            Upload your curriculum HTML or JSON files to get started. The system will automatically 
+                            parse and display your educational content with beautiful formatting and navigation.
+                        </p>
+                        <a href="#" class="upload-prompt" onclick="document.getElementById('fileInput').click(); return false;">
+                            Upload Curriculum Files
+                        </a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        class CurriculumBuilder {
+            constructor() {
+                this.chapters = new Map();
+                this.currentChapter = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadSampleData();
+            }
+
+            setupEventListeners() {
+                const fileInput = document.getElementById('fileInput');
+                fileInput.addEventListener('change', (e) => this.handleFileUpload(e));
+            }
+
+            async handleFileUpload(event) {
+                const files = Array.from(event.target.files);
+                const statusIndicator = document.getElementById('statusIndicator');
+                
+                if (files.length === 0) return;
+
+                this.showStatus('Processing files...', 'loading');
+
+                try {
+                    for (const file of files) {
+                        await this.processFile(file);
+                    }
+                    
+                    this.updateNavigation();
+                    this.showStatus(`Successfully loaded ${files.length} file(s)`, 'success');
+                    
+                    // Show first chapter if none is selected
+                    if (this.chapters.size > 0 && !this.currentChapter) {
+                        const firstChapter = this.chapters.keys().next().value;
+                        this.showChapter(firstChapter);
+                    }
+                    
+                } catch (error) {
+                    console.error('Error processing files:', error);
+                    this.showStatus('Error processing files', 'error');
+                }
+
+                // Reset file input
+                event.target.value = '';
+            }
+
+            async processFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        try {
+                            const content = e.target.result;
+                            let chapterData;
+
+                            if (file.type === 'application/json' || file.name.endsWith('.json')) {
+                                // JSON file
+                                chapterData = JSON.parse(content);
+                            } else {
+                                // HTML file - extract data
+                                chapterData = this.extractDataFromHTML(content);
+                            }
+
+                            if (chapterData) {
+                                const chapterKey = this.generateChapterKey(chapterData, file.name);
+                                this.chapters.set(chapterKey, chapterData);
+                                resolve();
+                            } else {
+                                reject(new Error('Unable to extract chapter data'));
+                            }
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsText(file);
+                });
+            }
+
+            extractDataFromHTML(html) {
+                // Create a temporary DOM to parse HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // Try to extract structured data
+                const title = doc.querySelector('h1')?.textContent || 'Untitled Chapter';
+                const subtitle = doc.querySelector('p.sub')?.textContent || '';
+                
+                // Look for existing structured data (like in the provided HTML)
+                const sections = [];
+                const sectionElements = doc.querySelectorAll('section[id*="section"]');
+                
+                sectionElements.forEach(section => {
+                    const sectionTitle = section.querySelector('h2')?.textContent || '';
+                    const sectionContent = section.innerHTML;
+                    const sectionId = section.id;
+                    
+                    sections.push({
+                        id: sectionId,
+                        title: sectionTitle,
+                        content: sectionContent,
+                        summary: section.querySelector('p')?.textContent || ''
+                    });
+                });
+
+                // Extract metadata
+                const metadata = {
+                    title: title,
+                    subtitle: subtitle,
+                    grade: this.extractGrade(title + subtitle),
+                    subject: this.extractSubject(subtitle)
+                };
+
+                return {
+                    chapterMetadata: metadata,
+                    sections: sections,
+                    originalHTML: html
+                };
+            }
+
+            extractGrade(text) {
+                const gradeMatch = text.match(/Grade\s*(\d+)|Class\s*(\d+)/i);
+                return gradeMatch ? (gradeMatch[1] || gradeMatch[2]) : 'Unknown';
+            }
+
+            extractSubject(text) {
+                const subjects = ['Chemistry', 'Physics', 'Biology', 'Mathematics', 'Science'];
+                for (const subject of subjects) {
+                    if (text.toLowerCase().includes(subject.toLowerCase())) {
+                        return subject;
+                    }
+                }
+                return 'General';
+            }
+
+            generateChapterKey(chapterData, filename) {
+                const title = chapterData.chapterMetadata?.title || 
+                             chapterData.title || 
+                             filename.replace(/\.[^/.]+$/, "");
+                return title.toLowerCase().replace(/\s+/g, '-');
+            }
+
+            updateNavigation() {
+                const navList = document.getElementById('navigationList');
+                navList.innerHTML = '';
+
+                if (this.chapters.size === 0) {
+                    navList.innerHTML = '<li class="nav-item"><span class="nav-link" style="opacity: 0.5;">No chapters loaded</span></li>';
+                    return;
+                }
+
+                for (const [key, chapter] of this.chapters) {
+                    const li = document.createElement('li');
+                    li.className = 'nav-item';
+                    
+                    const link = document.createElement('a');
+                    link.className = 'nav-link';
+                    link.href = '#';
+                    link.textContent = chapter.chapterMetadata?.title || chapter.title || key;
+                    link.onclick = (e) => {
+                        e.preventDefault();
+                        this.showChapter(key);
+                    };
+                    
+                    li.appendChild(link);
+                    navList.appendChild(li);
+                }
+            }
+
+            showChapter(chapterKey) {
+                const chapter = this.chapters.get(chapterKey);
+                if (!chapter) return;
+
+                this.currentChapter = chapterKey;
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                event?.target?.classList.add('active');
+
+                const contentArea = document.getElementById('contentArea');
+                
+                if (chapter.originalHTML) {
+                    // If it's from HTML, render the original with some modifications
+                    this.renderHTMLChapter(chapter);
+                } else {
+                    // If it's structured data, render with our template
+                    this.renderStructuredChapter(chapter);
+                }
+            }
+
+            renderHTMLChapter(chapter) {
+                const contentArea = document.getElementById('contentArea');
+                
+                // Parse the original HTML and extract the main content
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(chapter.originalHTML, 'text/html');
+                
+                // Get the main content (everything except header and nav)
+                const mainContent = doc.querySelector('main.content') || doc.querySelector('main') || doc.body;
+                
+                if (mainContent) {
+                    contentArea.innerHTML = `<div class="content-inner fade-in">${mainContent.innerHTML}</div>`;
+                } else {
+                    // Fallback: render the body content
+                    contentArea.innerHTML = `<div class="content-inner fade-in">${chapter.originalHTML}</div>`;
+                }
+            }
+
+            renderStructuredChapter(chapter) {
+                const contentArea = document.getElementById('contentArea');
+                const metadata = chapter.chapterMetadata || {};
+                
+                let html = `
+                    <div class="content-inner fade-in">
+                        <div class="content-header">
+                            <h1 class="content-title">${metadata.title || 'Untitled Chapter'}</h1>
+                            <p class="content-subtitle">${metadata.subtitle || metadata.subject || ''}</p>
+                            <div class="meta-tags">
+                                ${metadata.grade ? `<span class="meta-tag">Grade ${metadata.grade}</span>` : ''}
+                                ${metadata.subject ? `<span class="meta-tag">${metadata.subject}</span>` : ''}
+                                ${metadata.strand ? `<span class="meta-tag">${metadata.strand}</span>` : ''}
+                            </div>
+                        </div>
+                `;
+
+                if (metadata.learningObjectives?.length) {
+                    html += `
+                        <div class="section">
+                            <h2 class="section-title">🎯 Learning Objectives</h2>
+                            <ul>
+                                ${metadata.learningObjectives.map(obj => `<li>${obj}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                if (chapter.sections?.length) {
+                    chapter.sections.forEach(section => {
+                        html += `
+                            <div class="section">
+                                <h2 class="section-title">${section.title}</h2>
+                                <div class="section-content">${section.content || section.summary}</div>
+                            </div>
+                        `;
+                    });
+                }
+
+                html += '</div>';
+                contentArea.innerHTML = html;
+            }
+
+            showStatus(message, type) {
+                const statusIndicator = document.getElementById('statusIndicator');
+                
+                // Remove existing classes
+                statusIndicator.classList.remove('show', 'status-success', 'status-error');
+                
+                if (type === 'loading') {
+                    statusIndicator.innerHTML = `<span class="loading"></span> ${message}`;
+                    statusIndicator.className = 'status-indicator';
+                } else {
+                    statusIndicator.textContent = message;
+                    statusIndicator.className = `status-indicator status-${type}`;
+                }
+                
+                statusIndicator.classList.add('show');
+                
+                // Auto-hide after 3 seconds (except for loading)
+                if (type !== 'loading') {
+                    setTimeout(() => {
+                        statusIndicator.classList.remove('show');
+                    }, 3000);
+                }
+            }
+
+            // Load sample data for demonstration
+            loadSampleData() {
+                // This would normally be empty, but for demo purposes, 
+                // we can load the sample chapter data if needed
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            window.curriculumBuilder = new CurriculumBuilder();
+        });
+    </script>
+</body>
+</html>

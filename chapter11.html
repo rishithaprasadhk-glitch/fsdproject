@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemical Reactions & Equations — Grade 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Base Colors and Fonts */
+  :root {
+    --bg: #fefefe;
+    --primary: #1d4ed8;
+    --secondary: #9333ea;
+    --accent: #f59e0b;
+    --muted: #64748b;
+    --card-bg: #fff;
+  }
+
+  body { margin:0; font-family: 'Inter', sans-serif; background: var(--bg); color: #111; transition: background 0.5s; }
+  h1,h2,h3 { margin:0; }
+  h1 { font-size:2rem; color:#fff; }
+  h2 { color: var(--primary); margin-top: 10px; }
+  h3 { color: var(--secondary); margin-top:8px; }
+  p { margin:5px 0; line-height:1.5; }
+
+  /* Header */
+  header { padding:20px; display:flex; justify-content: space-between; align-items:center; color:#fff; position:sticky; top:0; z-index:1000; background: linear-gradient(90deg,#1d4ed8,#9333ea); box-shadow: 0 4px 10px rgba(0,0,0,0.15);}
+  .nav-btn { background: var(--accent); border:none; padding:8px 14px; margin-left:5px; border-radius:6px; color:#fff; cursor:pointer; font-weight:600; transition:0.3s; }
+  .nav-btn:hover { background: #fcd34d; transform: translateY(-2px); }
+
+  /* Container & Cards */
+  .container { max-width:1000px; margin: 20px auto; padding: 10px; }
+  .card { background: var(--card-bg); padding:20px; border-radius:12px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); margin-bottom:20px; transition: transform 0.3s, box-shadow 0.3s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.18); }
+
+  /* Tabs / Pages */
+  .page { display:none; animation: fadeIn 0.4s ease-in-out; padding:10px; border-radius:12px; }
+  .active { display:block; }
+
+  /* Key Concepts Grid */
+  .kcv { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; margin-top:10px; }
+  .kcv .item { background:#f3f4f6; padding:12px; border-radius:10px; border:1px solid #e5e7eb; transition: transform 0.3s, box-shadow 0.3s; }
+  .kcv .item:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+
+  /* Table */
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  table, th, td { border:1px solid #e5e7eb; }
+  th, td { padding:8px; text-align:left; }
+
+  /* Footer */
+  footer { text-align:center; padding:12px; color:var(--muted); margin-top:20px; font-size:0.9rem; }
+
+  /* Fade animation */
+  @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+
+  /* Page Background Gradients */
+  #intro { background: linear-gradient(to right, #fbc2eb, #a6c1ee); }
+  #metadata { background: linear-gradient(to right, #fef9c3, #d9f99d); }
+  #eq1 { background: linear-gradient(to right, #bfdbfe, #a5f3fc); }
+  #eq2 { background: linear-gradient(to right, #fde68a, #fca5a5); }
+  #eq3 { background: linear-gradient(to right, #c7d2fe, #f0abfc); }
+  #resources { background: linear-gradient(to right, #bbf7d0, #6ee7b7); }
+  #apps { background: linear-gradient(to right, #fcd5ce, #fcbf49); }
+  #heritage { background: linear-gradient(to right, #e0c3fc, #8ec5fc); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 Chemical Reactions & Equations — Grade 10</h1>
+  <div>
+    <button class="nav-btn" onclick="showPage('intro')">🏠 Intro</button>
+    <button class="nav-btn" onclick="showPage('metadata')">📘 Chapter Info</button>
+    <button class="nav-btn" onclick="showPage('eq1')">1.1 Equations</button>
+    <button class="nav-btn" onclick="showPage('eq2')">1.2 Reactions</button>
+    <button class="nav-btn" onclick="showPage('eq3')">1.3 Oxidation</button>
+    <button class="nav-btn" onclick="showPage('resources')">📚 Resources</button>
+    <button class="nav-btn" onclick="showPage('apps')">⚗️ Applications</button>
+    <button class="nav-btn" onclick="showPage('heritage')">🏛️ Heritage</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Introduction -->
+  <div id="intro" class="page active card">
+    <h2>Welcome</h2>
+    <p>Explore <strong>Chemical Reactions and Equations</strong> for Grade 10. Learn to identify chemical changes, write & balance equations, classify reactions, understand oxidation & reduction, and see the impact in daily life. 🎓</p>
+  </div>
+
+  <!-- Chapter Metadata -->
+  <div id="metadata" class="page card">
+    <h2>Chapter Metadata</h2>
+    <p><strong>Title:</strong> Chemical Reactions and Equations</p>
+    <p><strong>Grade:</strong> 10</p>
+    <p><strong>Subject:</strong> Chemistry</p>
+    <p><strong>Strand:</strong> Chemical Science / Physical Chemistry</p>
+
+    <h3>🎯 Learning Objectives</h3>
+    <ul>
+      <li>Understand chemical reactions and evidence of change</li>
+      <li>Write & balance chemical equations</li>
+      <li>Classify reactions: combination, decomposition, displacement</li>
+      <li>Explain oxidation and reduction reactions</li>
+      <li>Understand law of conservation of mass</li>
+      <li>Recognize oxidation effects: corrosion & rancidity</li>
+    </ul>
+
+    <h3>📌 Prerequisites</h3>
+    <ul>
+      <li>Basic elements, compounds, mixtures</li>
+      <li>Chemical symbols & formulas</li>
+      <li>Physical & chemical changes</li>
+      <li>Law of conservation of mass</li>
+    </ul>
+  </div>
+
+  <!-- 1.1 Chemical Equations -->
+  <div id="eq1" class="page card">
+    <h2>1.1 Chemical Equations ⚛️</h2>
+    <p>Chemical equations are concise representations of reactions and must be balanced for the law of conservation of mass.</p>
+    <div class="kcv">
+      <div class="item">🔹 <strong>Chemical Equation</strong><br>Mg + O₂ → MgO</div>
+      <div class="item">✅ <strong>Balanced Equation</strong><br>3Fe + 4H₂O → Fe₃O₄ + 4H₂</div>
+      <div class="item">✏️ <strong>Skeletal Equation</strong><br>Mg + O₂ → MgO (unbalanced)</div>
+    </div>
+  </div>
+
+  <!-- 1.2 Types of Reactions -->
+  <div id="eq2" class="page card">
+    <h2>1.2 Types of Chemical Reactions 🔬</h2>
+    <div class="kcv">
+      <div class="item">⚡ Combination: A + B → AB <br>Ex: 2H₂ + O₂ → 2H₂O</div>
+      <div class="item">🔥 Decomposition: AB → A + B <br>Ex: CaCO₃ → CaO + CO₂</div>
+      <div class="item">🔄 Displacement: A + BC → AC + B <br>Ex: Zn + CuSO₄ → ZnSO₄ + Cu</div>
+      <div class="item">🔁 Double Displacement: AB + CD → AD + CB <br>Ex: Na₂SO₄ + BaCl₂ → BaSO₄ + 2NaCl</div>
+      <div class="item">🔌 Redox: Electron/Oxygen/H transfer <br>Ex: 2Cu + O₂ → 2CuO</div>
+    </div>
+  </div>
+
+  <!-- 1.3 Oxidation Effects -->
+  <div id="eq3" class="page card">
+    <h2>1.3 Oxidation in Daily Life 🌿</h2>
+    <div class="kcv">
+      <div class="item">⚙️ Corrosion: Metal deterioration (rust, tarnish)</div>
+      <div class="item">🧈 Rancidity: Oxidation of fats & oils, prevented with antioxidants</div>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div id="resources" class="page card">
+    <h2>Teaching Resources 📚</h2>
+    <h3>Key Vocabulary</h3>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Reactants</td><td>Substances undergoing reaction (LHS)</td></tr>
+      <tr><td>Products</td><td>New substances formed (RHS)</td></tr>
+      <tr><td>Precipitate</td><td>Insoluble solid (s or ↓)</td></tr>
+      <tr><td>Exothermic</td><td>Releases heat (+Heat on product side)</td></tr>
+      <tr><td>Endothermic</td><td>Absorbs heat (+Heat on reactant side)</td></tr>
+    </table>
+  </div>
+
+  <!-- Applications -->
+  <div id="apps" class="page card">
+    <h2>Practical Applications ⚗️</h2>
+    <ul>
+      <li>Food Industry: Prevent rancidity with nitrogen & antioxidants</li>
+      <li>Construction: Prevent corrosion using coatings & alloys</li>
+      <li>Environment: Explain natural reactions like photosynthesis</li>
+      <li>Industry: Controlled reactions for cement, pharma, chemicals</li>
+    </ul>
+  </div>
+
+  <!-- Heritage -->
+  <div id="heritage" class="page card">
+    <h2>Scientific Heritage 🏛️</h2>
+    <p>Historical: Lavoisier & Berzelius developed conservation laws & chemical notation.</p>
+    <p>Indian Contributions: Ancient metallurgy, natural antioxidants, Ayurvedic chemistry.</p>
+    <p>Cultural: Chemical reactions underpin cooking, metallurgy, & industry.</p>
+  </div>
+
+</div>
+
+<footer>© Grade 10 Chemistry Curriculum • Print/Save via browser</footer>
+
+<script>
+function showPage(id) {
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+
+</body>
+</html>

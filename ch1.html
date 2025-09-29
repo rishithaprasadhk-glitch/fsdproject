@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chemistry Study App</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #d0e6ff);
+      margin: 0;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, #3182ce, #63b3ed);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: bounceIn 1s ease;
+    }
+
+    h1::before {
+      content: "🔬 ";
+    }
+
+    h2::before {
+      content: "📘 ";
+    }
+
+    h3::before {
+      content: "✨ ";
+    }
+
+    h1, h2 {
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    section {
+      background: white;
+      margin: 20px 0;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: slideIn 0.8s ease;
+      transition: transform 0.3s ease;
+    }
+
+    section:hover {
+      transform: scale(1.02);
+    }
+
+    .key-concepts, .examples, .exercises {
+      margin-top: 10px;
+      animation: fadeIn 1s ease;
+    }
+
+    .concept {
+      margin-bottom: 10px;
+      background: #fefcbf;
+      padding: 10px;
+      border-radius: 8px;
+      transition: background 0.3s ease;
+    }
+
+    .concept:hover {
+      background: #faf089;
+    }
+
+    .upload-area {
+      margin: 20px 0;
+      padding: 20px;
+      border: 2px dashed #3182ce;
+      text-align: center;
+      border-radius: 12px;
+      background: #e6f0ff;
+      animation: fadeIn 1s ease;
+    }
+
+    input[type="file"] {
+      font-size: 16px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #3182ce;
+      background: #fff;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    input[type="file"]:hover {
+      background: #ebf8ff;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bounceIn {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.05);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="chapter-title">Loading...</h1>
+    <p id="chapter-subject"></p>
+    <p id="chapter-strand"></p>
+  </header>
+
+  <div class="upload-area">
+    <input type="file" id="fileInput" accept=".json"/>
+    <p>📁 Upload a chapter JSON file to view its content</p>
+  </div>
+
+  <main id="content"></main>
+
+  <script>
+    document.getElementById('fileInput').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (file && file.type === 'application/json') {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const data = JSON.parse(e.target.result);
+          renderChapter(data);
+        };
+        reader.readAsText(file);
+      } else {
+        alert('Please upload a valid JSON file.');
+      }
+    });
+
+    function renderChapter(data) {
+      document.getElementById('chapter-title').textContent = data.chapterMetadata.title;
+      document.getElementById('chapter-subject').textContent = `Subject: ${data.chapterMetadata.subject}`;
+      document.getElementById('chapter-strand').textContent = `Strand: ${data.chapterMetadata.strand}`;
+
+      const content = document.getElementById('content');
+      content.innerHTML = '';
+
+      data.sections.forEach(section => {
+        const sectionEl = document.createElement('section');
+        sectionEl.innerHTML = `
+          <h2>${section.title}</h2>
+          <p>${section.summary}</p>
+          <div class="key-concepts">
+            <h3>Key Concepts</h3>
+            ${section.keyConcepts.map(concept => `
+              <div class="concept">
+                <strong>${concept.name}</strong>: ${concept.description}
+                <ul>
+                  ${concept.properties.map(p => `<li>🧪 ${p}</li>`).join('')}
+                </ul>
+                <p><em>Notation:</em> ${concept.notation}</p>
+                <p><em>Examples:</em> ${concept.examples.map(e => `🧫 ${e}`).join(', ')}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="examples">
+            <h3>Examples</h3>
+            <ul>
+              ${section.examples.map(ex => `<li>🔍 ${ex.content} — <em>${ex.context}</em></li>`).join('')}
+            </ul>
+          </div>
+          <div class="exercises">
+            <h3>Exercises</h3>
+            <ul>
+              ${section.exercises.map(ex => `<li>📝 ${ex.problem} (${ex.difficulty})</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        content.appendChild(sectionEl);
+      });
+    }
+  </script>
+</body>
+</html>
